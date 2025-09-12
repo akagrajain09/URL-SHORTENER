@@ -54,77 +54,136 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Shortener</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: #f9fafb;
+      background: linear-gradient(135deg, #2575fc 0%, #6a11cb 100%);
       margin: 0;
-      padding: 20px;
+      padding: 40px 20px;
+      color: #333;
     }
 
     h1 {
       text-align: center;
-      color: #333;
-      margin-bottom: 20px;
+      color: white;
+      margin-bottom: 25px;
+      font-size: 2rem;
     }
 
+    /* ✅ Success Message */
+    .success-message {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 12px 18px;
+      border-radius: 10px;
+      margin: 0 auto 20px auto;
+      width: fit-content;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .success-message a {
+      color: #2575fc;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .success-message a:hover {
+      text-decoration: underline;
+    }
+
+    /* ✅ Form Card */
     form {
-      margin: 20px auto;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto 30px auto;
       text-align: center;
     }
 
+    form label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #444;
+    }
+
     input[type="text"] {
-      padding: 8px 12px;
-      width: 300px;
+      padding: 12px 15px;
+      width: 80%;
       border: 1px solid #ccc;
-      border-radius: 6px;
-      margin-right: 10px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 1rem;
+      transition: border 0.3s, box-shadow 0.3s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #2575fc;
+      box-shadow: 0 0 6px rgba(37,117,252,0.4);
+      outline: none;
     }
 
     button {
-      padding: 8px 15px;
-      background-color: #007bff;
+      padding: 12px 20px;
+      background: linear-gradient(90deg, #2575fc, #6a11cb);
       border: none;
       color: white;
-      border-radius: 6px;
+      font-size: 1rem;
+      border-radius: 8px;
       cursor: pointer;
-      transition: 0.3s;
+      transition: transform 0.2s, box-shadow 0.2s;
     }
 
     button:hover {
-      background-color: #0056b3;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
     }
 
+    /* ✅ Table Styling */
     table {
-      width: 80%;
-      margin: 30px auto;
+      width: 90%;
+      max-width: 900px;
+      margin: 0 auto;
       border-collapse: collapse;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      border-radius: 12px;
       overflow: hidden;
     }
 
     thead {
-      background-color: #007bff;
+      background: #2575fc;
       color: white;
     }
 
     th, td {
-      padding: 12px 15px;
+      padding: 14px 16px;
       text-align: center;
       border-bottom: 1px solid #ddd;
+      font-size: 0.95rem;
     }
 
     tr:nth-child(even) {
-      background-color: #f2f2f2;
+      background-color: #f9f9f9;
     }
 
     tr:hover {
-      background-color: #e9f2ff;
+      background-color: #eef4ff;
     }
 
     a {
-      color: #007bff;
+      color: #2575fc;
+      font-weight: 600;
       text-decoration: none;
     }
 
@@ -132,54 +191,48 @@
       text-decoration: underline;
     }
   </style>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Home Page</title>
 </head>
 <body>
-  <h1>URL Shortener</h1>
+  <h1>🚀 URL Shortener</h1>
 
   <% if(locals.id){ %>
-    <p style="text-align:center;">
+    <div class="success-message">
       ✅ URL Generated: 
       <a href="http://localhost:8001/url/<%= id %>" target="_blank">
         http://localhost:8001/url/<%= id %>
       </a>
-    </p>
+    </div>
   <% } %>
 
-  <div>
-    <form method="post" action="/url">
-      <label>Enter Your Original URL</label>
-      <input type="text" name="url" placeholder="https://example.com" required />
-      <button type="submit">Generate</button>
-    </form>
-  </div>
+  <form method="post" action="/url">
+    <label>Enter Your Original URL</label>
+    <input type="text" name="url" placeholder="https://example.com" required />
+    <br>
+    <button type="submit">Generate</button>
+  </form>
 
-  <div>
-    <% if (locals.urls && urls.length > 0) { %>
-      <table>
-        <thead>
+  <% if (locals.urls && urls.length > 0) { %>
+    <table>
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Short ID</th>
+          <th>Redirect</th>
+          <th>Clicks</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% urls.forEach(function(url, index) { %>
           <tr>
-            <th>S.No</th>
-            <th>Short ID</th>
-            <th>Redirect</th>
-            <th>Clicks</th>
+            <td><%= index + 1 %></td>
+            <td><%= url.shortId %></td>
+            <td><a href="/url/<%= url.shortId %>" target="_blank"><%= url.redirectURL %></a></td>
+            <td><%= url.visitHistory.length %></td>
           </tr>
-        </thead>
-        <tbody>
-          <% urls.forEach(function(url, index) { %>
-            <tr>
-              <td><%= index + 1 %></td>
-              <td><%= url.shortId %></td>
-              <td><a href="/url/<%= url.shortId %>" target="_blank"><%= url.redirectURL %></a></td>
-              <td><%= url.visitHistory.length %></td>
-            </tr>
-          <% }) %>
-        </tbody>
-      </table>
-    <% } %>
-  </div>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
 </body>
 </html>
 
